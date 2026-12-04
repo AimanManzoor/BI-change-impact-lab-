@@ -155,3 +155,6 @@ render_rea_demo()
 # Guarded change-review planning
 from src.review_ui import render_review
 render_review()
+from src.contract_ui import render_contract_validation
+
+render_contract_validation()
