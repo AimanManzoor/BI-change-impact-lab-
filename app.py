@@ -161,3 +161,65 @@ render_contract_validation()
 from src.agent_observability_ui import render_agent_observability
 
 render_agent_observability()
+from pathlib import Path
+
+st.divider()
+st.header("Agent Production Readiness")
+
+report_path = (
+    Path(__file__).resolve().parent
+    / "reports"
+    / "generated"
+    / "production_readiness.json"
+)
+
+if report_path.exists():
+
+    readiness = json.loads(
+        report_path.read_text()
+    )
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric(
+        "Evaluation Pass Rate",
+        f"{readiness['accuracy']:.1%}"
+    )
+
+    c2.metric(
+        "Incorrect Approvals",
+        readiness["incorrect_approvals"]
+    )
+
+    c3.metric(
+        "P95 Latency",
+        f"{readiness['p95_latency_ms']} ms"
+    )
+
+    for gate, passed in readiness[
+        "quality_gates"
+    ].items():
+
+        if passed:
+            st.success(f"PASS: {gate}")
+        else:
+            st.error(f"FAIL: {gate}")
+
+    st.info(readiness["release_decision"])
+
+    st.dataframe(
+        readiness["results"],
+        hide_index=True
+    )
+
+    st.caption(
+        "Synthetic fixture evaluation only. "
+        "Human approval remains required."
+    )
+
+else:
+
+    st.info(
+        "Run python -m evals.production_readiness "
+        "to generate the evaluation report."
+    )
