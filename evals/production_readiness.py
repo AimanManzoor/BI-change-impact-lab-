@@ -1,3 +1,4 @@
+import argparse
 import json
 import math
 import time
@@ -14,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 MIN_ACCURACY = 0.95
 MAX_P95_LATENCY_MS = 2000
+
+parser = argparse.ArgumentParser(description="Evaluate fixture-scoped agent release gates")
+parser.add_argument("--functional-only", action="store_true",
+                    help="Measure latency but do not enforce the runtime budget")
+args = parser.parse_args()
 
 ELIGIBLE = "ELIGIBLE_FOR_REVIEW"
 BLOCK = "BLOCK_RELEASE"
@@ -191,7 +197,11 @@ gates = {
         p95 <= MAX_P95_LATENCY_MS
 }
 
+if args.functional_only:
+    gates.pop("latency_threshold", None)
+
 report = {
+    "latency_gate_enforced": not args.functional_only,
     "total_checks": len(results),
     "accuracy": accuracy,
     "incorrect_approvals": incorrect_approvals,
@@ -199,7 +209,9 @@ report = {
     "p95_latency_ms": round(p95, 2),
     "quality_gates": gates,
     "release_decision": (
-        "ELIGIBLE_FOR_STAGING_REVIEW"
+        "FUNCTIONAL_CHECKS_PASSED"
+        if all(gates.values()) and args.functional_only
+        else "ELIGIBLE_FOR_STAGING_REVIEW"
         if all(gates.values())
         else "BLOCKED"
     ),
