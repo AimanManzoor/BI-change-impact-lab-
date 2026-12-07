@@ -158,3 +158,6 @@ render_review()
 from src.contract_ui import render_contract_validation
 
 render_contract_validation()
+from src.agent_observability_ui import render_agent_observability
+
+render_agent_observability()
