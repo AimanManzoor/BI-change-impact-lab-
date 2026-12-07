@@ -28,6 +28,32 @@ Explore both applications directly in your browser — no local installation req
 
 **Note:** Free hosting services may take a moment to wake up.
 
+## AI Agent Evaluation and Reliability
+
+[![Agent Evaluation](https://github.com/AimanManzoor/BI-change-impact-lab-/actions/workflows/agent-evaluation.yml/badge.svg)](https://github.com/AimanManzoor/BI-change-impact-lab-/actions/workflows/agent-evaluation.yml)
+
+The BI change-review workflow combines deterministic lineage retrieval, semantic data contracts, independent receipt verification, and continuous evaluation.
+
+- **Semantic regression testing:** compare fixed synthetic SQL view schemas and expected business calculations; detect column renames and incorrect revenue logic.
+- **Bounded validation agent:** retrieve dependency evidence and run data contracts without live model calls.
+- **Independent reviewer:** check receipt scope, evidence, tool budgets, and contract consistency before allowing human review.
+- **Benchmarking:** compare accepting the validator's decision directly versus adding independent verification on six constructed normal and fault-injection cases.
+- **Observability:** inspect workflow latency, reported tool/model calls, contract results, and review decisions in Streamlit.
+- **Release gates:** check correctness, incorrect approvals, critical failures, and an optional latency budget. Functional CI does not enforce the hardware-dependent latency threshold.
+
+### Reproduce the evaluations
+
+```bash
+python -m evals.evaluate_validation_agent
+python -m evals.benchmark_reviewers
+python -m evals.production_readiness
+python -m evals.production_readiness --functional-only
+```
+
+The GitHub Actions workflow runs regression tests and these functional evaluations on pushes and pull requests. It publishes generated JSON benchmark/readiness reports as workflow artifacts when available. Check the badge or [Actions](https://github.com/AimanManzoor/BI-change-impact-lab-/actions) for actual workflow results.
+
+Passing the functional gate means **FUNCTIONAL_CHECKS_PASSED**, not production approval. Runtime measurements use a small number of fixture runs and require further controlled benchmarking. The evaluation is synthetic and development-scoped; no held-out general model benchmark or live provider quality claim is made. Human approval remains mandatory. The Streamlit readiness panel reads the locally generated report; the hosted demo may not have that report.
+
 ## Run Locally
 
 ### SQL Change Impact Analyzer (Streamlit)
