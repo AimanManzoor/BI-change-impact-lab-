@@ -1,0 +1,53 @@
+name: Agent Evaluation and Release Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agent-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Evaluate validation agent
+        run: python -m evals.evaluate_validation_agent
+
+      - name: Benchmark reviewer architecture
+        run: python -m evals.benchmark_reviewers
+
+      - name: Evaluate functional release gates
+        run: python -m evals.production_readiness --functional-only
+
+      - name: Upload evaluation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-evaluation-reports
+          path: |
+            reports/generated/reviewer_benchmark.json
+            reports/generated/production_readiness.json
+          if-no-files-found: warn
+          retention-days: 14
